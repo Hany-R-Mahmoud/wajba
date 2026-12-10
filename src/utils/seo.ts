@@ -1,3 +1,4 @@
+import { UNSPECIFIED_UNIT } from './quantity';
 import {Recipe} from '../types';
 
 export const DEFAULT_SEO = {
@@ -5,10 +6,26 @@ export const DEFAULT_SEO = {
   description: 'خطط لوجبات عائلتك، واكتشف وصفات عربية أصيلة، ونظم قائمة التسوق الأسبوعية بسهولة.',
 };
 
-const DASHBOARD_SEO = {
+export const DASHBOARD_SEO = {
   title: 'لوحة تخطيط الوجبات العائلية | Wajba',
   description: 'لوحة Wajba الخاصة بتخطيط الوجبات والوصفات وقائمة التسوق العائلية.',
 };
+
+export const RECIPE_INDEX_SEO = {
+  title: 'دليل وصفات وجبة | Wajba',
+  description: 'تصفّح وصفات مصر والشام والخليج والمغرب، بالمكونات والمقادير وخطوات التحضير.',
+  path: '/recipes',
+};
+
+const DASHBOARD_PAGES: Record<string, string> = {
+  recipes: 'الوصفات', planner: 'مخطط الوجبات', grocery: 'قائمة التسوق',
+  seasons: 'دليل المواسم', pantry: 'المخزن', leaderboard: 'الأعلى تقييمًا', settings: 'الإعدادات',
+};
+
+export function dashboardTitle(pathname: string) {
+  const section = pathname.match(/^\/dashboard\/([^/]+)\/?$/)?.[1] ?? '';
+  return Object.hasOwn(DASHBOARD_PAGES, section) ? `${DASHBOARD_PAGES[section]} | وجبة` : DASHBOARD_SEO.title;
+}
 
 export const SEASONS_SEO = {
   title: 'ماذا في موسمه في مصر؟ خضار وفاكهة كل شهر | Wajba',
@@ -35,16 +52,16 @@ function siteBaseUrl(siteUrl?: string): string | undefined {
   return parsed.toString().replace(/\/$/, '');
 }
 
-export function getSeoMetadata(recipe?: Recipe, siteUrl?: string, notFound = false, dashboard = false, seasons = false): SeoMetadata {
+export function getSeoMetadata(recipe?: Recipe, siteUrl?: string, notFound = false, dashboard = false, seasons = false, options: { language?: 'ar' | 'en'; index?: boolean; pathname?: string } = {}): SeoMetadata {
   siteBaseUrl(siteUrl);
-  const path = recipe ? `/recipes/${encodeURIComponent(recipe.id)}` : dashboard ? '/dashboard' : seasons ? SEASONS_SEO.path : '/';
+  const path = recipe ? `/recipes/${encodeURIComponent(recipe.id)}` : dashboard ? (options.pathname ?? '/dashboard') : seasons ? SEASONS_SEO.path : options.index ? RECIPE_INDEX_SEO.path : '/';
 
   return {
-    title: recipe ? `${recipe.titleEn} | Wajba` : dashboard ? DASHBOARD_SEO.title : seasons ? SEASONS_SEO.title : DEFAULT_SEO.title,
-    description: recipe?.descriptionEn || (dashboard ? DASHBOARD_SEO.description : seasons ? SEASONS_SEO.description : DEFAULT_SEO.description),
+    title: recipe ? (options.language === 'en' ? `${recipe.titleEn} | Wajba` : `${recipe.titleAr} | وجبة`) : dashboard ? dashboardTitle(path) : seasons ? SEASONS_SEO.title : options.index ? RECIPE_INDEX_SEO.title : DEFAULT_SEO.title,
+    description: (recipe ? (options.language === 'en' ? recipe.descriptionEn : recipe.descriptionAr) : '') || (dashboard ? DASHBOARD_SEO.description : seasons ? SEASONS_SEO.description : options.index ? RECIPE_INDEX_SEO.description : DEFAULT_SEO.description),
     path,
     type: recipe ? 'article' : 'website',
-    image: '/wajba-logo.png',
+    image: recipe?.image || '/wajba-logo.png',
     robots: notFound || dashboard ? 'noindex,follow' : 'index,follow',
     recipe,
   };
@@ -92,9 +109,9 @@ function recipeJsonLd(recipe: Recipe, url: string, image: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Recipe',
-    name: recipe.titleEn,
-    alternateName: recipe.titleAr,
-    description: recipe.descriptionEn,
+    name: recipe.titleAr,
+    alternateName: recipe.titleEn,
+    description: recipe.descriptionAr,
     image: [image],
     url,
     author: { '@type': 'Organization', name: 'Wajba' },
@@ -103,16 +120,16 @@ function recipeJsonLd(recipe: Recipe, url: string, image: string) {
     cookTime: `PT${recipe.cookTimeMinutes}M`,
     totalTime: `PT${recipe.prepTimeMinutes + recipe.cookTimeMinutes}M`,
     recipeYield: `${recipe.servings} servings`,
-    recipeIngredient: recipe.ingredients.map((ingredient) => `${ingredient.amount} ${ingredient.unitEn} ${ingredient.nameEn}`),
-    recipeInstructions: recipe.instructionsEn.map((text) => ({
+    recipeIngredient: recipe.ingredients.map((ingredient) => ingredient.unitEn === UNSPECIFIED_UNIT ? ingredient.nameAr : `${ingredient.amount} ${ingredient.unitAr} ${ingredient.nameAr}`),
+    recipeInstructions: recipe.instructionsAr.map((text) => ({
       '@type': 'HowToStep',
       text,
     })),
   };
 }
 
-export function updateSeo(recipe?: Recipe, notFound = false, dashboard = false, seasons = false) {
-  const metadata = getSeoMetadata(recipe, window.location.origin, notFound, dashboard, seasons);
+export function updateSeo(recipe?: Recipe, notFound = false, dashboard = false, seasons = false, options: Parameters<typeof getSeoMetadata>[5] = {}) {
+  const metadata = getSeoMetadata(recipe, window.location.origin, notFound, dashboard, seasons, options);
   const canonicalUrl = notFound || dashboard ? null : new URL(metadata.path, window.location.origin).href;
   const socialImageUrl = new URL(metadata.image, window.location.origin).href;
   const recipeImageUrl = recipe ? new URL(recipe.image, window.location.origin).href : socialImageUrl;
@@ -125,8 +142,11 @@ export function updateSeo(recipe?: Recipe, notFound = false, dashboard = false, 
   upsertMeta('property', 'og:type', metadata.type);
   upsertMeta('property', 'og:url', canonicalUrl || window.location.href);
   upsertMeta('property', 'og:image', socialImageUrl);
-  upsertMeta('property', 'og:image:alt', 'شعار وجبة Wajba');
-  upsertMeta('name', 'twitter:card', 'summary_large_image');
+  upsertMeta('property', 'og:image:alt', recipe ? (options.language === 'en' ? recipe.titleEn : recipe.titleAr) : 'شعار وجبة Wajba');
+  for (const prop of ['type', 'width', 'height']) {
+    document.head.querySelector(`meta[property="og:image:${prop}"]`)?.remove();
+  }
+  upsertMeta('name', 'twitter:card', recipe ? 'summary_large_image' : 'summary');
   upsertMeta('name', 'twitter:title', metadata.title);
   upsertMeta('name', 'twitter:description', metadata.description);
   upsertMeta('name', 'twitter:image', socialImageUrl);

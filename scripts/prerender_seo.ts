@@ -1,11 +1,12 @@
+import {PublicRecipeIndex} from '../src/components/PublicRecipeIndex';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {INITIAL_RECIPES} from '../src/data/recipes';
-import {PublicRecipeNotFound, PublicRecipePage} from '../src/components/PublicRecipePage';
+import {PublicRecipePage} from '../src/components/PublicRecipePage';
 import {PublicSeasonsPage} from '../src/components/PublicSeasonsPage';
-import {SEASONS_SEO, getRecipeJsonLd} from '../src/utils/seo';
+import {DASHBOARD_SEO, RECIPE_INDEX_SEO, SEASONS_SEO, dashboardTitle, getRecipeJsonLd} from '../src/utils/seo';
 
 const distDir = path.resolve('dist');
 const siteUrl = process.env.SITE_URL || process.env.VITE_SITE_URL;
@@ -39,28 +40,28 @@ function replaceTag(source: string, pattern: RegExp, replacement: string): strin
 function routeHtml(template: string, recipe: (typeof INITIAL_RECIPES)[number], baseUrl?: string): string {
   const recipeUrl = `/recipes/${encodeURIComponent(recipe.id)}`;
   const canonical = baseUrl ? `${baseUrl}${recipeUrl}` : undefined;
-  const socialImage = baseUrl ? `${baseUrl}/wajba-logo.png` : '/wajba-logo.png';
+  const socialImage = baseUrl ? new URL(recipe.image, baseUrl).href : recipe.image;
   const schema = JSON.stringify(getRecipeJsonLd(recipe, baseUrl)).replace(/</g, '\\u003c');
   let result = template
-    .replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">')
     .replace(/<noscript>[\s\S]*?<\/noscript>\n?/g, '')
     .replace(HOME_SCHEMA, '')
-    .replace('<div id="root"></div>', `<div id="root">${renderToStaticMarkup(React.createElement(PublicRecipePage, {recipe, language: 'en'}))}</div>`);
+    .replace('<div id="root"></div>', `<div id="root">${renderToStaticMarkup(React.createElement(PublicRecipePage, {recipe, language: 'ar', siteOrigin: baseUrl}))}</div>`);
 
-  result = replaceTag(result, /<title>[\s\S]*?<\/title>/, `<title>${html(`${recipe.titleEn} | Wajba`)}</title>`);
-  result = replaceTag(result, /<meta name="description"[^>]*>/, `<meta name="description" content="${html(recipe.descriptionEn)}" />`);
-  result = replaceTag(result, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${html(`${recipe.titleEn} | Wajba`)}" />`);
-  result = replaceTag(result, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${html(recipe.descriptionEn)}" />`);
+  result = replaceTag(result, /<title>[\s\S]*?<\/title>/, `<title>${html(`${recipe.titleAr} | وجبة`)}</title>`);
+  result = replaceTag(result, /<meta name="description"[^>]*>/, `<meta name="description" content="${html(recipe.descriptionAr)}" />`);
+  result = replaceTag(result, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${html(`${recipe.titleAr} | وجبة`)}" />`);
+  result = replaceTag(result, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${html(recipe.descriptionAr)}" />`);
   result = replaceTag(result, /<meta property="og:type"[^>]*>/, '<meta property="og:type" content="article" />');
   result = replaceTag(result, /<meta property="og:image"[^>]*>/, `<meta property="og:image" content="${html(socialImage)}" />`);
-  result = replaceTag(result, /<meta property="og:image:alt"[^>]*>/, '<meta property="og:image:alt" content="شعار وجبة Wajba" />');
-  result = replaceTag(result, /<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${html(`${recipe.titleEn} | Wajba`)}" />`);
-  result = replaceTag(result, /<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${html(recipe.descriptionEn)}" />`);
+  result = replaceTag(result, /<meta property="og:image:alt"[^>]*>/, `<meta property="og:image:alt" content="${html(recipe.titleAr)}" />`);
+  result = replaceTag(result, /<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${html(`${recipe.titleAr} | وجبة`)}" />`);
+  result = replaceTag(result, /<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${html(recipe.descriptionAr)}" />`);
   result = replaceTag(result, /<meta name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${html(socialImage)}" />`);
   result = replaceTag(result, /<meta name="robots"[^>]*>/, '<meta name="robots" content="index,follow" />');
+  result = result.replace(/<meta property="og:image:(?:type|width|height)"[^>]*>\s*/g, '');
   result = result.replace(/<link rel="canonical"[^>]*>\n?/g, '');
   result = result.replace(/<meta property="og:url"[^>]*>\n?/g, '');
-  result = result.replace('</head>', `${canonical ? `    <link rel="canonical" href="${html(canonical)}" />\n    <meta property="og:url" content="${html(canonical)}" />\n` : ''}    <script type="application/ld+json">${schema}</script>\n  </head>`);
+  result = result.replace('</head>', `${canonical ? `    <link rel="canonical" href="${html(canonical)}" />\n    <meta property="og:url" content="${html(canonical)}" />\n` : ''}    <script type="application/ld+json" data-wajba-seo-schema="true">${schema}</script>\n  </head>`);
   return result;
 }
 
@@ -86,24 +87,30 @@ function seasonsHtml(template: string, baseUrl?: string): string {
   return result;
 }
 
-function notFoundHtml(template: string): string {
+function generalHtml(template: string, details: { title: string; description: string; content: string; canonical?: string; noindex?: boolean; standalone?: boolean }) {
+  const {title, description, content, canonical, noindex, standalone} = details;
   let result = template
-    .replace(/<noscript>[\s\S]*?<\/noscript>\n?/g, '')
+    .replace(/<noscript>[\s\S]*?<\/noscript>\s*/g, '')
     .replace(HOME_SCHEMA, '')
-    .replace('<div id="root"></div>', `<div id="root">${renderToStaticMarkup(React.createElement(PublicRecipeNotFound, {language: 'en'}))}</div>`)
-    .replace('<title>خطط لوجبات عائلتك بلمسة تراثية أصيلة | Wajba</title>', '<title>Page not found | Wajba</title>')
-    .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="The requested Wajba page was not found." />')
-    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex,follow" />')
-    .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="Page not found | Wajba" />')
-    .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="The requested Wajba page was not found." />')
-    .replace(/<link rel="canonical"[^>]*>\n?/g, '')
-    .replace(/<meta property="og:url"[^>]*>\n?/g, '');
+    .replace(/<link rel="canonical"[^>]*>\s*/g, '')
+    .replace(/<meta property="og:url"[^>]*>\s*/g, '')
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${html(title)}</title>`)
+    .replace(/<meta (name|property)="(description|og:title|og:description|twitter:title|twitter:description)"[^>]*>/g,
+      (_, attr, name) => `<meta ${attr}="${name}" content="${html(name.endsWith('title') ? title : description)}" />`)
+    .replace('<div id="root"></div>', `<div id="root">${content}</div>`);
+  if (canonical) result = result.replace('</head>', `<link rel="canonical" href="${html(canonical)}" /><meta property="og:url" content="${html(canonical)}" /></head>`);
+  if (noindex) result = result.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex,follow" />');
+  if (standalone) result = result.replace(/<script\b[^>]*type="module"[^>]*><\/script>\s*/g, '').replace(/<link rel="modulepreload"[^>]*>\s*/g, '');
   return result;
+}
+
+function startPage(title: string, description: string, links: Array<[string, string]> = []) {
+  return `<main class="mx-auto max-w-4xl px-6 py-12"><h1 class="text-3xl font-black">${html(title)}</h1><p class="my-4">${html(description)}</p><nav class="flex flex-wrap gap-4">${links.map(([href, label]) => `<a class="underline" href="${href}">${html(label)}</a>`).join('')}</nav></main>`;
 }
 
 async function writeCrawlerFiles(baseUrl: string) {
   const recipeUrls = INITIAL_RECIPES.map((recipe) => `${baseUrl}/recipes/${encodeURIComponent(recipe.id)}`);
-  const urls = [`${baseUrl}/`, `${baseUrl}${SEASONS_SEO.path}`, ...recipeUrls];
+  const urls = [`${baseUrl}/`, `${baseUrl}/recipes`, `${baseUrl}${SEASONS_SEO.path}`, `${baseUrl}/privacy.html`, `${baseUrl}/terms`, ...recipeUrls];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${xml(url)}</loc></url>`).join('\n')}\n</urlset>\n`;
   await writeFile(path.join(distDir, 'sitemap.xml'), sitemap, 'utf8');
   await writeFile(path.join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`, 'utf8');
@@ -116,6 +123,7 @@ async function writeCrawlerFiles(baseUrl: string) {
     '',
     '## Important pages',
     `- Home: ${baseUrl}/`,
+    `- Recipe library: ${baseUrl}/recipes`,
     `- Seasonal produce guide (Egypt, by month): ${baseUrl}${SEASONS_SEO.path}`,
     '',
     '## Selected recipe pages',
@@ -130,7 +138,34 @@ async function writeCrawlerFiles(baseUrl: string) {
 async function main() {
   const template = await readFile(path.join(distDir, 'index.html'), 'utf8');
   const baseUrl = siteUrl ? validSiteUrl(siteUrl) : undefined;
-  await writeFile(path.join(distDir, '404.html'), notFoundHtml(template), 'utf8');
+  const links: Array<[string, string]> = [['/', 'الرئيسية'], ['/recipes', 'الوصفات'], ['/seasons', 'دليل المواسم']];
+  const missing = 'الصفحة مش موجودة';
+  await writeFile(path.join(distDir, '404.html'), generalHtml(template, {
+    title: `${missing} | وجبة`, description: 'الصفحة المطلوبة مش موجودة. ارجع للرئيسية أو استكشف الوصفات.',
+    content: startPage(missing, 'ارجع للرئيسية أو اختار وصفة من الدليل.', links), noindex: true, standalone: true,
+  }), 'utf8');
+
+  await mkdir(path.join(distDir, 'recipes'), {recursive: true});
+  await writeFile(path.join(distDir, 'recipes', 'index.html'), generalHtml(template, {
+    ...RECIPE_INDEX_SEO, canonical: baseUrl ? `${baseUrl}/recipes` : undefined,
+    content: renderToStaticMarkup(React.createElement(PublicRecipeIndex, {language: 'ar'})),
+  }), 'utf8');
+
+  await mkdir(path.join(distDir, 'dashboard-pages'), {recursive: true});
+  for (const section of ['', 'recipes', 'planner', 'grocery', 'seasons', 'pantry', 'leaderboard', 'settings']) {
+    const title = dashboardTitle(`/dashboard/${section}`);
+    await writeFile(path.join(distDir, section ? `dashboard-pages/${section}.html` : 'dashboard-shell.html'), generalHtml(template, {
+      title, description: DASHBOARD_SEO.description, noindex: true, content: startPage(title, 'جارٍ فتح وجبة على جهازك…', links),
+    }), 'utf8');
+  }
+
+  await writeFile(path.join(distDir, 'index.html'), template
+    .replace(/<noscript>[\s\S]*?<\/noscript>\s*/g, '')
+    .replace('<div id="root"></div>', `<div id="root">${startPage(
+      'كل يوم أكلة من بيتنا. وأسبوعك على ذوقك.',
+      'خطط وجبات عيلتك، اكتشف وصفات من مصر والشام والخليج والمغرب، وجهّز قائمة التسوق.',
+      [['/dashboard', 'افتح المخطط'], ['/recipes', 'دليل الوصفات'], ['/seasons', 'دليل المواسم'], ['/privacy.html', 'الخصوصية'], ['/terms', 'شروط الاستخدام']],
+    )}</div>`), 'utf8');
 
   const seasonsDir = path.join(distDir, 'seasons');
   await mkdir(seasonsDir, {recursive: true});

@@ -147,16 +147,16 @@ test('molokhia recipe is seasonal in July and not in January', () => {
   const january = recipeSeasonality(molokhia, 1);
   assert.equal(july.score, 1);
   assert.deepEqual(july.peak.map((p) => p.nameAr), ['ملوخية']);
-  assert.equal(january.score, 0.5, 'garlic is in season, molokhia is not');
+  assert.equal(january.score, 2 / 3, 'garlic and onion are in season, molokhia is not');
   assert.ok(isSeasonalRecipe(molokhia, 7));
   assert.ok(!isSeasonalRecipe(molokhia, 1));
 });
 
 test('a recipe with only year-round produce is never "seasonal this month"', () => {
-  const koshary = recipe('egypt-koshary');
+  const yearRound = { ingredients: [line('بصل'), line('طماطم')] };
   for (let m = 1; m <= 12; m++) {
-    assert.equal(recipeSeasonality(koshary, m).score, 1);
-    assert.ok(!isSeasonalRecipe(koshary, m), `koshary month ${m}`);
+    assert.equal(recipeSeasonality(yearRound, m).score, 1);
+    assert.ok(!isSeasonalRecipe(yearRound, m), `month ${m}`);
   }
 });
 

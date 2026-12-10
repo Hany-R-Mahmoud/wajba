@@ -1,3 +1,5 @@
+import { PublicRecipeIndex } from './components/PublicRecipeIndex';
+import { roundQuantity } from './utils/quantity';
 import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback } from 'react';
 import { ActiveTimer, GroceryItem, Language, MealSlot, MonthlyPlan, PantryItem, Recipe, WeeklyPlan, WajbaBackup } from './types';
 import { INITIAL_RECIPES } from './data/recipes';
@@ -113,6 +115,7 @@ export default function App() {
 
   const dashboardTab = useMemo(() => getDashboardTab(pathname), [pathname]);
   const isDashboardRoute = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const isPublicRecipeIndex = /^\/recipes\/?$/.test(pathname);
   const isSeasonsRoute = /^\/seasons\/?$/.test(pathname);
   const [currentTab, setCurrentTab] = useState<DashboardTab>(() => getDashboardTab(window.location.pathname) ?? 'planner');
 
@@ -172,11 +175,11 @@ export default function App() {
   const allRecipes = useMemo(() => {
     return [...customRecipes, ...seedRecipes];
   }, [customRecipes, seedRecipes]);
-  const publicRecipeRoute = useMemo(() => getPublicRecipeRoute(allRecipes, pathname), [allRecipes, pathname]);
+  const publicRecipeRoute = useMemo(() => getPublicRecipeRoute(seedRecipes, pathname), [seedRecipes, pathname]);
 
   useEffect(() => {
-    updateSeo(publicRecipeRoute.recipe, publicRecipeRoute.isRecipePath && !publicRecipeRoute.recipe, isDashboardRoute, isSeasonsRoute);
-  }, [isDashboardRoute, isSeasonsRoute, publicRecipeRoute]);
+    updateSeo(publicRecipeRoute.recipe, publicRecipeRoute.isRecipePath && !publicRecipeRoute.recipe, isDashboardRoute, isSeasonsRoute, { language, index: isPublicRecipeIndex, pathname });
+  }, [isDashboardRoute, isSeasonsRoute, publicRecipeRoute, language, isPublicRecipeIndex, pathname]);
 
   const [favorites, setFavorites] = useState<string[]>(loadFavorites());
   const [userVotes, setUserVotes] = useState<{ [recipeId: string]: 'like' | 'dislike' }>(loadVotes());
@@ -413,7 +416,7 @@ export default function App() {
       id: `ing_extra_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       nameAr: ing.nameAr,
       nameEn: ing.nameEn,
-      amount: Math.round(ing.amount * scale * 10) / 10,
+      amount: roundQuantity(ing.amount * scale),
       unitAr: ing.unitAr,
       unitEn: ing.unitEn,
       aisle: ing.aisle || 'other',
@@ -427,11 +430,16 @@ export default function App() {
     saveGroceryExtras(updated);
   };
 
+  if (isPublicRecipeIndex) return <PublicRecipeIndex language={language} />;
+
   if (publicRecipeRoute.isRecipePath) {
     return publicRecipeRoute.recipe ? (
       <>
         <PwaStatusBar language={language} dark={theme === 'dark'} />
-        <PublicRecipePage recipe={publicRecipeRoute.recipe} language={language} />
+        <PublicRecipePage recipe={publicRecipeRoute.recipe} language={language}
+          siteOrigin={window.location.origin}
+          favorite={favorites.includes(publicRecipeRoute.recipe.id)}
+          onToggleFavorite={() => handleToggleFavorite(publicRecipeRoute.recipe!.id)} />
         <PwaInstallHelpDialog language={language} dark={theme === 'dark'} />
       </>
     ) : (

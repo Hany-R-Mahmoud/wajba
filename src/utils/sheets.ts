@@ -1,3 +1,4 @@
+import { UNSPECIFIED_UNIT } from './quantity';
 import { GroceryItem, IngredientAisle, WeeklyPlan } from '../types';
 import { AISLE_LABELS, localizeRecipeSource } from './aggregator';
 
@@ -15,7 +16,7 @@ export function exportPlanAndGroceryToCSV(_plan: WeeklyPlan | null, groceryList:
   const rows = groceryList.map((item) => [
     (AISLE_LABELS[item.aisle as IngredientAisle] ?? AISLE_LABELS.other)[isArabic ? 'ar' : 'en'],
     isArabic ? item.nameAr : item.nameEn,
-    item.amount,
+    item.unitEn === UNSPECIFIED_UNIT ? '' : item.amount,
     isArabic ? item.unitAr : item.unitEn,
     item.recipeSources.map((src) => localizeRecipeSource(src, isArabic)).join(' | '),
   ]);

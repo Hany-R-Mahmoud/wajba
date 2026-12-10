@@ -1,3 +1,4 @@
+import { formatQuantity } from '../utils/quantity';
 import React, { useState } from 'react';
 import { GroceryItem, IngredientAisle, Language } from '../types';
 import { AISLE_LABELS, localizeRecipeSource } from '../utils/aggregator';
@@ -163,7 +164,7 @@ export const GroceryListView: React.FC<GroceryListViewProps> = ({
       text += `${labelInfo.icon} *${isArabic ? labelInfo.ar : labelInfo.en}*:\n`;
       items?.forEach((item) => {
         const checkMark = item.isChecked ? '✅' : '▫️';
-        text += `${checkMark} ${item.amount} ${isArabic ? item.unitAr : item.unitEn} ${isArabic ? item.nameAr : item.nameEn}\n`;
+        text += `${checkMark} ${formatQuantity(item, isArabic ? 'ar' : 'en')} ${isArabic ? item.nameAr : item.nameEn}\n`;
       });
       text += `\n`;
     });
@@ -176,7 +177,7 @@ export const GroceryListView: React.FC<GroceryListViewProps> = ({
   const handleCopyText = async () => {
     let text = isArabic ? `🛒 قائمة التسوق - وجبة:\n\n` : `🛒 Grocery list - Wajba:\n\n`;
     groceryList.forEach((item) => {
-      text += `[${item.isChecked ? 'X' : ' '}] ${item.amount} ${isArabic ? item.unitAr : item.unitEn} - ${isArabic ? item.nameAr : item.nameEn}\n`;
+      text += `[${item.isChecked ? 'X' : ' '}] ${formatQuantity(item, isArabic ? 'ar' : 'en')} - ${isArabic ? item.nameAr : item.nameEn}\n`;
     });
 
     if (await copyText(text)) {
@@ -531,7 +532,7 @@ export const GroceryListView: React.FC<GroceryListViewProps> = ({
 
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-bold font-mono text-ink dark:text-coral">
-                            {item.amount} {isArabic ? item.unitAr : item.unitEn}
+                            {formatQuantity(item, isArabic ? 'ar' : 'en')}
                           </span>
 
                           {item.isCustomExtra && (

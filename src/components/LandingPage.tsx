@@ -394,6 +394,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <span className="font-extrabold text-ink dark:text-white font-mono">WAJBA</span>
           </div>
           <a href="/seasons" className="underline hover:text-coral-deep dark:hover:text-coral">{isArabic ? 'دليل المواسم: ماذا في موسمه في مصر' : 'Seasonal produce guide'}</a>
+          <a href="/recipes" className="underline">{isArabic ? 'دليل الوصفات' : 'Recipe library'}</a>
+          <a href="/terms" className="underline">{isArabic ? 'شروط الاستخدام' : 'Terms of use'}</a>
           <a href="/privacy.html" className="inline-flex min-h-11 items-center underline hover:text-coral-deep dark:hover:text-coral">{isArabic ? 'سياسة الخصوصية' : 'Privacy policy'}</a>
           <p>
             {isArabic

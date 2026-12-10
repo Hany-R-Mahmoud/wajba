@@ -1,3 +1,4 @@
+import { roundQuantity, UNSPECIFIED_UNIT } from './quantity';
 import { GroceryItem, Ingredient, IngredientAisle, Language, PantryItem, WeeklyPlan, MonthlyPlan, Recipe, DayMealSlotAssignment } from '../types';
 import { SUBSTITUTIONS, SUBSTITUTION_VARIANT_MAP, SUBSTITUTION_SCOPE } from '../data/substitutions';
 import { INITIAL_RECIPES } from '../data/recipes';
@@ -62,7 +63,7 @@ export function normalizeUnit(amount: number, unit: string): { amount: number; u
   // Grams to Kilograms
   if (lowerUnit === 'جرام' || lowerUnit === 'g' || lowerUnit === 'gram' || lowerUnit === 'grams') {
     if (amount >= 1000) {
-      return { amount: Math.round((amount / 1000) * 10) / 10, unitAr: 'كجم', unitEn: 'kg' };
+      return { amount: amount / 1000, unitAr: 'كجم', unitEn: 'kg' };
     }
     return { amount, unitAr: 'جرام', unitEn: 'g' };
   }
@@ -75,7 +76,7 @@ export function normalizeUnit(amount: number, unit: string): { amount: number; u
   // Milliliters to Liters
   if (lowerUnit === 'مل' || lowerUnit === 'ml' || lowerUnit === 'milliliter') {
     if (amount >= 1000) {
-      return { amount: Math.round((amount / 1000) * 10) / 10, unitAr: 'لتر', unitEn: 'L' };
+      return { amount: amount / 1000, unitAr: 'لتر', unitEn: 'L' };
     }
     return { amount, unitAr: 'مل', unitEn: 'ml' };
   }
@@ -122,11 +123,13 @@ export function generateGroceryListFromPlan(
     recipe.ingredients.forEach((ing) => {
       const scaledAmount = ing.amount * scale;
       // Key based on English or Arabic lowercased name
-      const key = `${normalizeIngredientName(ing.nameEn || ing.nameAr)}|${getUnitDimension(ing.unitEn || ing.unitAr)}`;
+      const unit = ing.unitEn || ing.unitAr;
+      const bucket = unitBucket(unit);
+      const key = `${normalizeIngredientName(ing.nameEn || ing.nameAr)}|${bucket}`;
 
       if (mapKeyToGrocery[key]) {
         const currentItem = mapKeyToGrocery[key];
-        const convertedAmount = convertAmount(scaledAmount, ing.unitEn || ing.unitAr, currentItem.unitEn);
+        const convertedAmount = convertAmount(scaledAmount, ing.unitEn || ing.unitAr, currentItem.unitEn || currentItem.unitAr);
         if (convertedAmount !== null) {
           currentItem.amount += convertedAmount;
           currentItem.requiredAmount = currentItem.amount;
@@ -172,18 +175,22 @@ export function generateGroceryListFromPlan(
 
   // Convert map to array and normalize amounts/units
   const aggregatedList: GroceryItem[] = Object.values(mapKeyToGrocery).map((item) => {
-    const normalized = normalizeUnit(item.amount, item.unitAr);
+    if (item.unitEn === UNSPECIFIED_UNIT) return item;
+    const normalized = getUnitDimension(item.unitEn) === 'cup'
+      ? { amount: item.amount, unitAr: 'كوب', unitEn: 'cup' }
+      : normalizeUnit(item.amount, item.unitAr);
+    const unitEn = normalized.unitEn === item.unitAr ? item.unitEn : normalized.unitEn;
     const requiredAmount = normalized.amount;
     const pantryAmount = pantryItems.reduce((total, pantryItem) => {
       if (normalizeIngredientName(pantryItem.nameEn || pantryItem.nameAr) !== normalizeIngredientName(item.nameEn || item.nameAr)) {
         return total;
       }
 
-      const converted = convertAmount(pantryItem.amount, pantryItem.unitEn || pantryItem.unitAr, normalized.unitEn);
+      const converted = convertAmount(pantryItem.amount, pantryItem.unitEn || pantryItem.unitAr, unitEn);
       return converted === null ? total : total + converted;
     }, 0);
     const remainingAmount = Math.max(0, requiredAmount - pantryAmount);
-    const roundedRemaining = Math.round(remainingAmount * 10) / 10;
+    const roundedRemaining = roundQuantity(remainingAmount);
     const isCovered = roundedRemaining === 0;
 
     let suggestion: GroceryItem['suggestion'] = undefined;
@@ -232,7 +239,7 @@ export function generateGroceryListFromPlan(
             if (canonicalizeName(pNorm) !== row.to) {
               return total;
             }
-            const converted = convertAmount(pItem.amount, pItem.unitEn || pItem.unitAr, normalized.unitEn);
+            const converted = convertAmount(pItem.amount, pItem.unitEn || pItem.unitAr, unitEn);
             return converted === null ? total : total + converted;
           }, 0);
 
@@ -258,14 +265,23 @@ export function generateGroceryListFromPlan(
       }
     }
 
+    // Old cup/unknown checkmarks cannot attest to a corrected quantity.
+    const dimension = getUnitDimension(item.unitEn || item.unitAr);
+    const id = dimension === 'cup'
+      ? `g_cup:${normalizeIngredientName(item.nameEn || item.nameAr)}@${roundedRemaining}`
+      : dimension === 'unknown' || dimension === 'count'
+        ? `${item.id}@${roundedRemaining}`
+        : item.id;
     return {
       ...item,
+      id,
+      isChecked: existingCheckedIds.includes(id),
       amount: roundedRemaining,
       unitAr: normalized.unitAr,
       // normalizeUnit echoes unknown units into both fields; keep the recipe's own English unit.
-      unitEn: normalized.unitEn === item.unitAr ? item.unitEn : normalized.unitEn,
-      requiredAmount: Math.round(requiredAmount * 10) / 10,
-      pantryAmount: Math.round(Math.min(requiredAmount, pantryAmount) * 10) / 10,
+      unitEn,
+      requiredAmount: roundQuantity(requiredAmount),
+      pantryAmount: roundQuantity(Math.min(requiredAmount, pantryAmount)),
       isCovered,
       ...(suggestion ? { suggestion } : {}),
     };
@@ -282,7 +298,7 @@ export function generateGroceryListFromPlan(
   return aggregatedList;
 }
 
-type UnitDimension = 'mass' | 'volume' | 'count' | 'spoon' | 'unknown';
+type UnitDimension = 'mass' | 'volume' | 'count' | 'spoon' | 'cup' | 'unknown';
 
 export function normalizeIngredientName(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -290,6 +306,7 @@ export function normalizeIngredientName(name: string): string {
 
 export function getUnitDimension(unit: string): UnitDimension {
   const lowerUnit = unit.trim().toLowerCase();
+  if (['cup', 'cups', 'كوب'].includes(lowerUnit)) return 'cup';
   if (['g', 'gram', 'grams', 'جرام', 'kg', 'kilogram', 'كيلو', 'كجم'].includes(lowerUnit)) return 'mass';
   if (['ml', 'milliliter', 'لتر', 'l', 'liter', 'مل'].includes(lowerUnit)) return 'volume';
   if (['tbsp', 'tsp', 'ملعقة كبيرة', 'ملعقة صغيرة'].some((item) => lowerUnit.includes(item))) return 'spoon';
@@ -297,12 +314,19 @@ export function getUnitDimension(unit: string): UnitDimension {
   return 'unknown';
 }
 
+function unitBucket(unit: string): string {
+  const token = unit.trim().toLowerCase();
+  const dimension = getUnitDimension(token);
+  if (dimension === 'unknown') return `unknown:${token}`;
+  if (dimension === 'count') return token === 'رغيف' ? 'count:loaf' : 'count:piece';
+  return dimension;
+}
+
 export function convertAmount(amount: number, fromUnit: string, toUnit: string): number | null {
   const from = fromUnit.trim().toLowerCase();
   const to = toUnit.trim().toLowerCase();
   const fromDimension = getUnitDimension(from);
-  const toDimension = getUnitDimension(to);
-  if (fromDimension !== toDimension || fromDimension === 'unknown') return from === to ? amount : null;
+  if (unitBucket(from) !== unitBucket(to) || fromDimension === 'unknown') return from === to ? amount : null;
 
   if (fromDimension === 'mass') {
     const grams = ['kg', 'kilogram', 'كيلو', 'كجم'].includes(from) ? amount * 1000 : amount;
