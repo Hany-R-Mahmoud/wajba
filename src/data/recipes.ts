@@ -51,12 +51,21 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "pantry"
       },
       {
-        "id": "k3",
-        "nameAr": "مكرونة صغيرة وشعرية",
-        "nameEn": "Mixed Small Pasta & Vermicelli",
-        "amount": 350,
-        "unitAr": "جرام",
-        "unitEn": "g",
+        "id": "k3-pasta",
+        "nameAr": "مكرونة صغيرة",
+        "nameEn": "Small pasta",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "k3-vermicelli",
+        "nameAr": "شعرية",
+        "nameEn": "Vermicelli",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       },
       {
@@ -96,21 +105,48 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "produce"
       },
       {
-        "id": "k8",
-        "nameAr": "خل أبيض وليمون",
-        "nameEn": "White Vinegar & Lemon Juice",
-        "amount": 100,
-        "unitAr": "مل",
-        "unitEn": "ml",
+        "id": "k8-vinegar",
+        "nameAr": "خل أبيض",
+        "nameEn": "White vinegar",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       },
       {
-        "id": "k9",
-        "nameAr": "كمون وكزبرة جافة وشطة",
-        "nameEn": "Cumin, Coriander & Chili Flakes",
-        "amount": 3,
-        "unitAr": "ملعقة كبيرة",
-        "unitEn": "tbsp",
+        "id": "k8-lemon",
+        "nameAr": "ليمون",
+        "nameEn": "Lemon",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "k9-cumin",
+        "nameAr": "كمون",
+        "nameEn": "Cumin",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "k9-coriander",
+        "nameAr": "كزبرة جافة",
+        "nameEn": "Ground dry coriander",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "k9-chili",
+        "nameAr": "شطة",
+        "nameEn": "Chili flakes",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       },
       {
@@ -120,6 +156,15 @@ export const INITIAL_RECIPES: Recipe[] = [
         "amount": 150,
         "unitAr": "مل",
         "unitEn": "ml",
+        "aisle": "pantry"
+      },
+      {
+        "id": "k11",
+        "nameAr": "ملح",
+        "nameEn": "Salt",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       }
     ],
@@ -401,12 +446,48 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "dairy"
       },
       {
-        "id": "m7",
-        "nameAr": "رشة سكر ورشة كربوناتو",
-        "nameEn": "Pinch of Sugar & Baking Soda",
+        "id": "m7-sugar",
+        "nameAr": "سكر",
+        "nameEn": "Sugar",
         "amount": 1,
         "unitAr": "رشة",
         "unitEn": "pinch",
+        "aisle": "pantry"
+      },
+      {
+        "id": "m7-soda",
+        "nameAr": "بيكربونات الصوديوم",
+        "nameEn": "Baking soda",
+        "amount": 1,
+        "unitAr": "رشة صغيرة جداً",
+        "unitEn": "tiny pinch",
+        "aisle": "pantry"
+      },
+      {
+        "id": "m8",
+        "nameAr": "بصل",
+        "nameEn": "Onions",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "m9",
+        "nameAr": "هيل",
+        "nameEn": "Cardamom",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "m10",
+        "nameAr": "فلفل أسود",
+        "nameEn": "Black pepper",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       }
     ],
@@ -1429,31 +1510,103 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "pantry"
       },
       {
-        "id": "kb3",
-        "nameAr": "طماطم ومعجون طماطم وبصل",
-        "nameEn": "Tomatoes, Tomato Paste & Onions",
-        "amount": 400,
-        "unitAr": "جرام",
-        "unitEn": "g",
+        "id": "kb3-tom",
+        "nameAr": "طماطم",
+        "nameEn": "Tomatoes",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "produce"
       },
       {
-        "id": "kb4",
-        "nameAr": "لومي مجفف وقرفة وهيل وقرنفل",
-        "nameEn": "Black Loomi, Cinnamon, Cardamom & Cloves",
-        "amount": 1,
-        "unitAr": "مجموعة بهارات",
-        "unitEn": "whole spice set",
+        "id": "kb3-paste",
+        "nameAr": "معجون طماطم",
+        "nameEn": "Tomato paste",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       },
       {
-        "id": "kb5",
-        "nameAr": "سمن وزبدة وزبيب ومكسرات",
-        "nameEn": "Ghee, Raisins & Almonds",
-        "amount": 100,
-        "unitAr": "جرام",
-        "unitEn": "g",
+        "id": "kb3-onion",
+        "nameAr": "بصل",
+        "nameEn": "Onions",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "kb4-loomi",
+        "nameAr": "لومي مجفف",
+        "nameEn": "Dried black lime",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "kb4-cinnamon",
+        "nameAr": "قرفة",
+        "nameEn": "Cinnamon",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "kb4-cardamom",
+        "nameAr": "هيل",
+        "nameEn": "Cardamom",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "kb4-clove",
+        "nameAr": "قرنفل",
+        "nameEn": "Cloves",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "kb5-ghee",
+        "nameAr": "سمن",
+        "nameEn": "Ghee",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "kb5-butter",
+        "nameAr": "زبدة",
+        "nameEn": "Butter",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "dairy"
+      },
+      {
+        "id": "kb5-raisins",
+        "nameAr": "زبيب",
+        "nameEn": "Raisins",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "kb5-nuts",
+        "nameAr": "مكسرات",
+        "nameEn": "Nuts",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
       }
     ],
     "instructionsAr": [
@@ -2215,30 +2368,147 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "meat"
       },
       {
-        "id": "cs3",
-        "nameAr": "خضار سبعة (قرع، جزر، لفت، كوسة، باذنجان، حمص، ملفوف)",
-        "nameEn": "Seven Veggies (Squash, Carrot, Turnip, Zucchini, Eggplant, Cabbage, Chickpeas)",
-        "amount": 1200,
-        "unitAr": "جرام",
-        "unitEn": "g",
+        "id": "cs3-squash",
+        "nameAr": "قرع",
+        "nameEn": "Squash",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "produce"
       },
       {
-        "id": "cs4",
-        "nameAr": "رأس الحانوت وزعفران وزنجبيل",
-        "nameEn": "Ras el Hanout, Saffron & Ginger",
-        "amount": 2,
-        "unitAr": "ملعقة كبيرة",
-        "unitEn": "tbsp",
+        "id": "cs3-carrots",
+        "nameAr": "جزر",
+        "nameEn": "Carrots",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "cs3-turnips",
+        "nameAr": "لفت",
+        "nameEn": "Turnips",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "cs3-zucchini",
+        "nameAr": "كوسة",
+        "nameEn": "Zucchini",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "cs3-eggplant",
+        "nameAr": "باذنجان",
+        "nameEn": "Eggplant",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "cs3-chickpeas",
+        "nameAr": "حمص",
+        "nameEn": "Chickpeas",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       },
       {
-        "id": "cs5",
-        "nameAr": "سمن مغربي (سمن حار) وزيت زيتون",
-        "nameEn": "Traditional Moroccan Smen & Olive Oil",
-        "amount": 4,
-        "unitAr": "ملعقة كبيرة",
-        "unitEn": "tbsp",
+        "id": "cs3-cabbage",
+        "nameAr": "ملفوف",
+        "nameEn": "Cabbage",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "cs4-ras",
+        "nameAr": "رأس الحانوت",
+        "nameEn": "Ras el hanout",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "cs4-saffron",
+        "nameAr": "زعفران",
+        "nameEn": "Saffron",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "cs4-ginger",
+        "nameAr": "زنجبيل",
+        "nameEn": "Ginger",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "cs5-smen",
+        "nameAr": "سمن مغربي",
+        "nameEn": "Moroccan smen",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "cs5-oil",
+        "nameAr": "زيت زيتون",
+        "nameEn": "Olive oil",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "cs6",
+        "nameAr": "بصل",
+        "nameEn": "Onions",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "cs7",
+        "nameAr": "كركم",
+        "nameEn": "Turmeric",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "cs8",
+        "nameAr": "ملح",
+        "nameEn": "Salt",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "cs9",
+        "nameAr": "زبدة",
+        "nameEn": "Butter",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "dairy"
       }
     ],
@@ -2246,7 +2516,7 @@ export const INITIAL_RECIPES: Recipe[] = [
       "شوح اللحم مع البصل والزيت ورأس الحانوت والكركم والزنجبيل والزعفران في قدر الكسكاس السفلي.",
       "أضف ماء مغلي والحمص واترك اللحم يغلي 30 دقيقة.",
       "بلل حبيبات الكسكسي بقليل من الماء والزيت، وضعه في الكسكاس (المصفاة العلوية) لكي يتبخر فوق مرق اللحم 20 دقيقة.",
-      "ارفع الكسكسي ورشه بالماء والملح ودلكه بيدك ثم أعده للتبخير مرة ثانية.",
+      "ارفع الكسكسي ورشه بالماء والملح وأضف الزبدة، ثم افركه وأعده للتبخير مرة ثانية.",
       "أضف الخضار السبعة لقدر المرق السفلية بالتدريج حسب درجة استوائها.",
       "افرد الكسكسي المبخر في قصعة واسعة، وادهنه بالسمن الحار المغربي، ورص قطع اللحم والخضار الملوّنة وسقِه بالمرق الدافي."
     ],
@@ -5719,12 +5989,21 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "produce"
       },
       {
-        "id": "mmh4",
-        "nameAr": "كرفس وكزبرة",
-        "nameEn": "Celery and cilantro",
-        "amount": 1,
-        "unitAr": "حزمة",
-        "unitEn": "bunch",
+        "id": "mmh4-celery",
+        "nameAr": "كرفس",
+        "nameEn": "Celery",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "mmh4-cilantro",
+        "nameAr": "كزبرة خضراء",
+        "nameEn": "Cilantro",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "produce"
       },
       {
@@ -5743,6 +6022,24 @@ export const INITIAL_RECIPES: Recipe[] = [
         "amount": 3,
         "unitAr": "ملعقة كبيرة",
         "unitEn": "tbsp",
+        "aisle": "pantry"
+      },
+      {
+        "id": "mmh7",
+        "nameAr": "بصل",
+        "nameEn": "Onions",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "mmh8",
+        "nameAr": "بهارات الحريرة",
+        "nameEn": "Harira spices",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       }
     ],
@@ -5953,12 +6250,30 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "produce"
       },
       {
-        "id": "mcsv4",
-        "nameAr": "كوسا وقرع ولفت",
-        "nameEn": "Zucchini, pumpkin, and turnips",
-        "amount": 1,
-        "unitAr": "كجم",
-        "unitEn": "kg",
+        "id": "mcsv4-zucchini",
+        "nameAr": "كوسة",
+        "nameEn": "Zucchini",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "mcsv4-pumpkin",
+        "nameAr": "قرع",
+        "nameEn": "Pumpkin",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "mcsv4-turnips",
+        "nameAr": "لفت",
+        "nameEn": "Turnips",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "produce"
       },
       {
@@ -5971,21 +6286,39 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "produce"
       },
       {
-        "id": "mcsv6",
-        "nameAr": "طماطم وبصل",
-        "nameEn": "Tomatoes and onion",
-        "amount": 3,
-        "unitAr": "حبة",
-        "unitEn": "pcs",
+        "id": "mcsv6-tomatoes",
+        "nameAr": "طماطم",
+        "nameEn": "Tomatoes",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "produce"
       },
       {
-        "id": "mcsv7",
-        "nameAr": "زيت زيتون وتوابل",
-        "nameEn": "Olive oil and spices",
-        "amount": 4,
-        "unitAr": "ملعقة كبيرة",
-        "unitEn": "tbsp",
+        "id": "mcsv6-onion",
+        "nameAr": "بصل",
+        "nameEn": "Onions",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "produce"
+      },
+      {
+        "id": "mcsv7-oil",
+        "nameAr": "زيت زيتون",
+        "nameEn": "Olive oil",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "mcsv7-spices",
+        "nameAr": "توابل",
+        "nameEn": "Spices",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       }
     ],
@@ -6673,21 +7006,39 @@ export const INITIAL_RECIPES: Recipe[] = [
         "aisle": "produce"
       },
       {
-        "id": "sck5",
-        "nameAr": "لومي وبهارات كبسة",
-        "nameEn": "Dried lime and kabsa spices",
-        "amount": 2,
-        "unitAr": "حبة",
-        "unitEn": "pcs",
+        "id": "sck5-loomi",
+        "nameAr": "لومي مجفف",
+        "nameEn": "Dried black lime",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       },
       {
-        "id": "sck6",
-        "nameAr": "زبيب ولوز",
-        "nameEn": "Raisins and almonds",
-        "amount": 0.5,
-        "unitAr": "كوب",
-        "unitEn": "cup",
+        "id": "sck5-spices",
+        "nameAr": "بهارات كبسة",
+        "nameEn": "Kabsa spice blend",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "sck6-raisins",
+        "nameAr": "زبيب",
+        "nameEn": "Raisins",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
+        "aisle": "pantry"
+      },
+      {
+        "id": "sck6-almond",
+        "nameAr": "لوز",
+        "nameEn": "Almonds",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       }
     ],

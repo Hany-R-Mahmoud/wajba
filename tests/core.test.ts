@@ -795,3 +795,69 @@ test('backup parser clears custom recipe images with unsafe schemes and keeps th
   assert.equal(imageOf('http://tracker.example/a.jpg'), '');
   assert.equal(imageOf('javascript:alert(1)'), '');
 });
+
+test('real rice recipes sum cup and cups in either order, keep precision, and invalidate stale checkmarks', async () => {
+  const { INITIAL_RECIPES } = await import('../src/data/recipes');
+  const baked = INITIAL_RECIPES.find((r) => r.id === 'egypt-roz-meammar')!;
+  const pudding = INITIAL_RECIPES.find((r) => r.id === 'egypt-roz-bel-laban')!;
+  const combo = (first: Recipe, second?: Recipe): WeeklyPlan => ({
+    ...plan, days: [{...plan.days[0], slots: {
+      lunch: { recipeId: first.id, servings: 6 },
+      ...(second ? { dinner: { recipeId: second.id, servings: 6 } } : {}),
+    }}],
+  });
+  const rice = (list: GroceryItem[]) => list.find((i) => i.nameEn === 'Egyptian short-grain rice')!;
+  const old = rice(generateGroceryListFromPlan(combo(baked), [baked, pudding]));
+  const rotated = [combo(baked, pudding), combo(pudding, baked)].map((week) =>
+    rice(generateGroceryListFromPlan(week, [baked, pudding], [old.id])));
+  for (const row of rotated) {
+    assert.equal(row.amount, 2.75);
+    assert.equal(row.requiredAmount, 2.75);
+    assert.equal(row.unitEn, 'cup');
+    assert.equal(row.isChecked, false);
+    assert.deepEqual(new Set(row.recipeSources), new Set([baked.titleAr, pudding.titleAr]));
+  }
+  assert.equal(rotated[0].id, rotated[1].id);
+  assert.equal(rice(generateGroceryListFromPlan(combo(baked, pudding), [baked, pudding], [rotated[0].id])).isChecked, true);
+  const fromPantry = rice(generateGroceryListFromPlan(combo(baked, pudding), [baked, pudding], [], [], [{
+    id: 'rice-pantry', nameAr: rotated[0].nameAr, nameEn: rotated[0].nameEn, unitAr: 'كوب', unitEn: 'cups',
+    aisle: 'pantry', amount: 0.25, updatedAt: plan.updatedAt,
+  }]));
+  assert.equal(fromPantry.amount, 2.5);
+});
+
+test('incompatible sizes keep separate quantities and correct source labels', () => {
+  const a = {...recipe, id: 'large', titleAr: 'أ', ingredients: [{...recipe.ingredients[0], unitAr: 'كبير', unitEn: 'large pcs', amount: 2}]};
+  const b = {...recipe, id: 'small', titleAr: 'ب', ingredients: [{...recipe.ingredients[0], unitAr: 'صغير', unitEn: 'small pcs', amount: 3}]};
+  const actual = generateGroceryListFromPlan({...plan, days: [{...plan.days[0], slots: {
+    lunch: {recipeId: a.id, servings: 2}, dinner: {recipeId: b.id, servings: 2},
+  }}]}, [a, b]);
+  assert.deepEqual(actual.map((r) => [r.unitEn, r.amount, r.recipeSources]), [['large pcs', 2, ['أ']], ['small pcs', 3, ['ب']]]);
+  assert.notEqual(actual[0].id, actual[1].id);
+});
+
+test('reviewed bundled items and missing aromatics remain separate checklist rows without fake amounts', async () => {
+  const { INITIAL_RECIPES } = await import('../src/data/recipes');
+  const { UNSPECIFIED_UNIT, formatQuantity } = await import('../src/utils/quantity');
+  const { exportPlanAndGroceryToCSV } = await import('../src/utils/sheets');
+  for (const [id, names] of [
+    ['gulf-kabsa', ['Tomatoes', 'Tomato paste', 'Onions']],
+    ['saudi-chicken-kabsa', ['Dried black lime', 'Kabsa spice blend', 'Raisins', 'Almonds']],
+    ['egypt-molokhia', ['Onions', 'Cardamom', 'Black pepper']],
+    ['maghreb-moroccan-harira', ['Onions', 'Celery', 'Cilantro']],
+    ['maghreb-couscous-lamb', ['Carrots', 'Turmeric', 'Salt']],
+  ] as const) {
+    const entry = INITIAL_RECIPES.find((r) => r.id === id)!;
+    const week = {...plan, days: [{...plan.days[0], slots: { dinner: { recipeId: id, servings: entry.servings } }}]};
+    const rows = generateGroceryListFromPlan(week, [entry]);
+    for (const name of names) {
+      const item = rows.find((row) => row.nameEn === name);
+      assert.ok(item, `${id}: ${name}`);
+      assert.equal(item.unitEn, UNSPECIFIED_UNIT);
+      assert.equal(item.isCovered, undefined);
+      assert.equal(formatQuantity(item, 'en'), UNSPECIFIED_UNIT);
+      assert.ok(exportPlanAndGroceryToCSV(null, [item], false).includes(`"${name}","","${UNSPECIFIED_UNIT}"`));
+      assert.equal(generateGroceryListFromPlan(week, [entry], [item.id]).find((r) => r.id === item.id)?.isChecked, true);
+    }
+  }
+});

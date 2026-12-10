@@ -8,10 +8,15 @@ import {defineConfig} from 'vite';
 function pwaServiceWorkerPlugin() {
   return {
     name: 'wajba-pwa-service-worker',
-    generateBundle(_options: unknown, bundle: Record<string, {type: string}>) {
-      const precacheEntries = new Set(['/index.html']);
-      for (const fileName of Object.keys(bundle)) {
-        if (/^assets\/[^/]+\.(?:js|css)$/.test(fileName)) precacheEntries.add(`/${fileName}`);
+    generateBundle(_options: unknown, bundle: Record<string, {type: string; isEntry?: boolean; imports?: string[]}>) {
+      const precacheEntries = new Set(['/dashboard-shell.html', '/offline.html']);
+      const visit = (fileName: string) => {
+        if (precacheEntries.has(`/${fileName}`)) return;
+        precacheEntries.add(`/${fileName}`);
+        for (const child of bundle[fileName]?.imports ?? []) if (bundle[child]) visit(child);
+      };
+      for (const [fileName, entry] of Object.entries(bundle)) {
+        if (entry.isEntry || /^assets\/[^/]+\.css$/.test(fileName)) visit(fileName);
       }
       for (const publicFile of ['manifest.webmanifest', 'favicon.svg', 'wajba-icon-192.png', 'wajba-icon-512.png', 'wajba-icon-maskable-512.png', 'apple-touch-icon.png']) {
         if (existsSync(path.resolve(__dirname, 'public', publicFile))) precacheEntries.add(`/${publicFile}`);

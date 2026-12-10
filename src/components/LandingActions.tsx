@@ -45,6 +45,7 @@ export function LandingActions({ language, onEnterDashboard }: {
     <span style={{ display: 'block', fontSize: 12, opacity: 0.8 }}>
       {ar ? 'الحساب يحفظ نسخة احتياطية على السحابة ويتيح المشاركة مع العائلة.' : 'An account gives you cloud backup and family sharing.'}
     </span>
+    <p className="mt-2 text-xs"><a href="/privacy.html" className="underline">{ar ? 'الخصوصية' : 'Privacy'}</a> · <a href="/terms" className="underline">{ar ? 'شروط الاستخدام' : 'Terms of use'}</a></p>
     {loginError && <p role="alert">{ar ? 'تعذر الاتصال بـ Google. حاول مرة أخرى أو ادخل كضيف.' : 'Could not connect to Google. Try again or continue as guest.'}</p>}
   </div>;
 }

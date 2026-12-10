@@ -6,7 +6,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('wajba-shell-') && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -15,7 +15,16 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname === '/sw.js' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/oauth/') || url.pathname.startsWith('/download') || url.pathname.endsWith('.json')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match(request).then((cached) => cached || caches.match('/index.html'))));
+    const fallback = async () => {
+      const isDashboard = /^\/dashboard(?:\/(?:recipes|planner|grocery|seasons|pantry|leaderboard|settings))?\/?$/.test(url.pathname);
+      const cache = await caches.open(CACHE_NAME);
+      if (isDashboard) {
+        const shell = await cache.match('/dashboard-shell.html');
+        if (shell) return shell;
+      }
+      return (await cache.match('/offline.html')) || Response.error();
+    };
+    event.respondWith(fetch(request).then((response) => [502, 503, 504].includes(response.status) ? fallback() : response, fallback));
     return;
   }
 

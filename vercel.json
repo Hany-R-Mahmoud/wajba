@@ -12,8 +12,44 @@
       "destination": "/api/auth?authPath=:path*"
     },
     {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/dashboard/recipes",
+      "destination": "/dashboard-pages/recipes.html"
+    },
+    {
+      "source": "/dashboard/planner",
+      "destination": "/dashboard-pages/planner.html"
+    },
+    {
+      "source": "/dashboard/grocery",
+      "destination": "/dashboard-pages/grocery.html"
+    },
+    {
+      "source": "/dashboard/seasons",
+      "destination": "/dashboard-pages/seasons.html"
+    },
+    {
+      "source": "/dashboard/pantry",
+      "destination": "/dashboard-pages/pantry.html"
+    },
+    {
+      "source": "/dashboard/leaderboard",
+      "destination": "/dashboard-pages/leaderboard.html"
+    },
+    {
+      "source": "/dashboard/settings",
+      "destination": "/dashboard-pages/settings.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard-shell.html"
+    },
+    {
       "source": "/dashboard/:path*",
-      "destination": "/index.html"
+      "destination": "/dashboard-shell.html"
     }
   ],
   "headers": [
@@ -64,6 +100,36 @@
           "value": "noindex"
         }
       ]
+    },
+    {
+      "source": "/dashboard-shell.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard-pages/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
+      "source": "/login",
+      "destination": "/dashboard/settings",
+      "permanent": false
     }
   ]
 }

@@ -8,13 +8,45 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
   "theme_color": "#071829",
   "background_color": "#ffffff",
-  "categories": ["food", "lifestyle", "shopping"],
+  "categories": [
+    "food",
+    "lifestyle",
+    "shopping"
+  ],
   "icons": [
-    {"src": "/wajba-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/wajba-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/wajba-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "/wajba-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/wajba-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/wajba-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "قائمة التسوق",
+      "url": "/dashboard/grocery"
+    },
+    {
+      "name": "دليل الوصفات",
+      "url": "/recipes"
+    }
   ]
 }

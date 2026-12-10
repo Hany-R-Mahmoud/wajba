@@ -52,3 +52,16 @@ test('private routes are noindex by header, and the Search Console token is depl
     'google-site-verification: googled5027b1ee88bdadf.html',
   );
 });
+
+test('public recipe and index metadata are localized while dashboard views remain private', async () => {
+  const { INITIAL_RECIPES } = await import('../src/data/recipes');
+  const recipe = INITIAL_RECIPES.find((r) => r.id === 'egypt-molokhia')!;
+  assert.match(getSeoMetadata(recipe).title, /الملوخية/);
+  assert.match(getSeoMetadata(recipe, undefined, false, false, false, { language: 'en' }).title, /Molokhia/);
+  assert.equal(getSeoMetadata(recipe).image, recipe.image);
+  assert.equal(getSeoMetadata(undefined, undefined, false, false, false, { index: true }).path, '/recipes');
+  const privatePage = getSeoMetadata(undefined, undefined, false, true, false, { pathname: '/dashboard/grocery' });
+  assert.match(privatePage.title, /التسوق/);
+  assert.match(privatePage.robots, /noindex/);
+  assert.match(page('ar'), /href="\/recipes\/[a-z-]+"/);
+});

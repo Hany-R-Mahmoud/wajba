@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Language } from '../types';
 import {
   ENGLISH_IS_DRAFT,
+  PRODUCE,
   GUIDE_NOTE_AR,
   GUIDE_NOTE_EN,
   SOURCE_NOTE_AR,
@@ -11,7 +12,10 @@ import {
   getMonthList,
   produceImage,
 } from '../data/seasons';
-import { cairoMonth } from '../utils/season';
+import { cairoMonth, recipesUsing } from '../utils/season';
+import { INITIAL_RECIPES } from '../data/recipes';
+
+const RECIPE_LINKS = new Map(PRODUCE.map(({id}) => [id, recipesUsing(id, INITIAL_RECIPES).slice(0, 2)]));
 
 /**
  * Public, crawlable seasonal guide at `/seasons`. Static text only, so it can be
@@ -76,6 +80,7 @@ export const PublicSeasonsPage: React.FC<{ language: Language }> = ({ language }
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {items.map((item) => {
+                  const recipes = RECIPE_LINKS.get(item.id) ?? [];
                   const peak = item.peakMonths.includes(month as never);
                   return (
                     <li key={item.id} className="flex gap-3 rounded-xl border border-stone-200 bg-white p-3 dark:border-night-line dark:bg-night-card">
@@ -85,6 +90,7 @@ export const PublicSeasonsPage: React.FC<{ language: Language }> = ({ language }
                       {peak && <span className="ms-2 rounded-full border border-coral/60 px-2 py-0.5 text-xs font-bold text-coral-deep dark:text-coral">{isArabic ? 'في عز موسمه' : 'Peak season'}</span>}
                       {showEnglish && isArabic && <span lang="en" dir="ltr" className="block text-start text-sm text-stone-600 dark:text-stone-300">{item.nameEn}</span>}
                       <span className="mt-1 block text-sm leading-7 text-stone-700 dark:text-stone-300">{isArabic ? item.cookHintAr : item.cookHintEn}</span>
+                      {recipes.length > 0 && <ul className="space-y-1 text-sm">{recipes.map((r) => <li key={r.id}><a className="underline" href={`/recipes/${r.id}`}>{isArabic ? r.titleAr : r.titleEn}</a></li>)}</ul>}
                       </div>
                     </li>
                   );

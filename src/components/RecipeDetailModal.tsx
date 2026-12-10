@@ -1,3 +1,5 @@
+import { INITIAL_RECIPES } from '../data/recipes';
+import { formatQuantity } from '../utils/quantity';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActiveTimer, Language, MealSlot, Recipe } from '../types';
 import { X, Clock, Users, Timer, Share2, Check, Plus, Minus, CalendarPlus, ShoppingBag, BookOpen, ThumbsUp, Pencil, Trash2 } from 'lucide-react';
@@ -59,10 +61,10 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
   const handleShareWhatsApp = () => {
     const text = isArabic
       ? `🍲 جرب وصفة: *${recipe.titleAr}*\n\n${recipe.descriptionAr}\n\n📖 مكونات لـ ${currentServings} أشخاص:\n${recipe.ingredients
-          .map((i) => `• ${Math.round(i.amount * scale * 10) / 10} ${i.unitAr} ${i.nameAr}`)
+          .map((i) => `• ${formatQuantity(i, 'ar', scale)} ${i.nameAr}`)
           .join('\n')}\n\nشاركت من تطبيق وجبة Wajba 🍽️`
       : `🍲 Check out recipe: *${recipe.titleEn}*\n\n${recipe.descriptionEn}\n\n📖 Ingredients for ${currentServings} servings:\n${recipe.ingredients
-          .map((i) => `• ${Math.round(i.amount * scale * 10) / 10} ${i.unitEn} ${i.nameEn}`)
+          .map((i) => `• ${formatQuantity(i, 'en', scale)} ${i.nameEn}`)
           .join('\n')}\n\nShared via Wajba 🍽️`;
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
@@ -225,7 +227,6 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {recipe.ingredients.map((ing) => {
-                const scaledAmount = Math.round(ing.amount * scale * 10) / 10;
                 return (
                   <div
                     key={ing.id}
@@ -235,7 +236,7 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
                       {isArabic ? ing.nameAr : ing.nameEn}
                     </span>
                     <span className="font-bold text-ink dark:text-coral font-mono">
-                      {scaledAmount} {isArabic ? ing.unitAr : ing.unitEn}
+                      {formatQuantity(ing, language, scale)}
                     </span>
                   </div>
                 );
@@ -369,13 +370,13 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
               <span>{isArabic ? 'واتساب' : 'WhatsApp'}</span>
             </button>
 
-            <button
+            {INITIAL_RECIPES.some((r) => r.id === recipe.id) && <button
               onClick={handleCopyLink}
               className="px-3 py-2 rounded-xl bg-stone-200 dark:bg-night-soft text-stone-800 dark:text-stone-200 text-xs font-bold flex items-center gap-1.5"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
               <span>{copiedLink ? (isArabic ? 'تم النسخ!' : 'Copied!') : copyFailed ? (isArabic ? 'تعذر النسخ' : 'Copy failed') : (isArabic ? 'نسخ الرابط' : 'Copy Link')}</span>
-            </button>
+            </button>}
           </div>
 
           <button

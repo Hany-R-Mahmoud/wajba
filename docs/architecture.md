@@ -37,7 +37,7 @@ Wajba is a client-rendered React application built and served by Vite. `App.tsx`
 
 `PwaProvider` registers the production service worker, captures Chromium's install prompt when available, detects standalone launches, and persists dismissal/recovery state. The UI keeps a transient in-flow promotion separate from a persistent install/recovery action in the landing header and dashboard navigation. Android WebViews receive an external-browser intent plus a copyable URL fallback; iOS WebViews receive Safari/Add to Home Screen guidance because the host controls whether an external browser can be opened.
 
-The worker precaches the application shell and static PWA assets, uses network-first navigation fallback, and deliberately excludes recipe data, API/auth routes, downloads, and other user/data endpoints from caching.
+The worker precaches the dashboard shell, static PWA assets and the entry bundle graph (including its bundled recipe catalog), not every dashboard screen. Previously loaded same-origin asset bundles can be reused. It serves a dedicated offline page for public navigation failures and never caches API/auth responses, downloads, or user data.
 
 ## Diagram
 
