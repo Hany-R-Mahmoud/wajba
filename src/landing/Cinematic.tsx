@@ -6,7 +6,7 @@ import { PwaInstallMenuAction } from '../components/PwaInstallMenuAction';
 import { LandingActions } from '../components/LandingActions';
 import './cinematic.css';
 
-const posterFirstQuery = '(max-width: 820px), (orientation: portrait)';
+const posterFirstQuery = '(max-width: 820px), (orientation: portrait), (hover: none) and (pointer: coarse)';
 
 function useMediaMatch(condition: string) {
   const [matches, setMatches] = useState(() => window.matchMedia(condition).matches);
