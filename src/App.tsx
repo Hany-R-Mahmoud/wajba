@@ -463,17 +463,18 @@ export default function App() {
 
   if (pathname === '/') {
     return (
-      <>
-        <PwaStatusBar language={language} dark={theme === 'dark'} />
+      <div className="flow-root bg-[#100e0d]">
+        <PwaStatusBar language={language} dark />
         <LandingPage
           language={language}
           onLanguageChange={setLanguage}
-          theme={theme}
-          onThemeToggle={toggleTheme}
-          onEnterDashboard={() => navigateToTab('planner')}
+          onEnterDashboard={() => {
+            navigateToTab('planner');
+            window.scrollTo(0, 0);
+          }}
         />
-        <PwaInstallHelpDialog language={language} dark={theme === 'dark'} />
-      </>
+        <PwaInstallHelpDialog language={language} dark />
+      </div>
     );
   }
 
