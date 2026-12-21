@@ -89,9 +89,9 @@ Spacing follows a 4px base unit. Existing Tailwind spacing values are preserved.
 
 Use existing short transitions for tabs, cards, and modals. Animate only transform and opacity. Respect `prefers-reduced-motion` by disabling non-essential transitions, pulse, bounce, and confetti.
 
-### Landing food-menu orbit
+### Cinematic landing page
 
-The landing hero extends the warm kitchen identity with a paper surface, Egyptian recipe photography, a restrained kitchen backdrop (`public/landing-kitchen.webp`, extracted from the supplied reference), and an overhead pastel arc. Recipe photos remain honest framed photographs, rather than simulated transparent plate cutouts. The finite scroll sequence releases into the existing feature sections; thumbnails, horizontal swipes, and focused arrow keys offer direct navigation without a visible arrow pager, numeric counter, or autoplay toggle. Automatic cycling starts on load and runs every five seconds without scrolling the page, with pauses for pointer interaction, focus, hidden/offscreen content, and reduced-motion preferences. Short viewports use normal flow. Reduced-motion mode removes pinning, orbital transitions, and copy entrances. Google sign-in and guest entry remain visible primary choices, with a recoverable connection-error state.
+The landing page uses charcoal, warm cream and Wajba coral in both languages. The three approved food clips sit beside the copy on wide screens and below it on phones. Keep guest entry and Google sign-in available without waiting for playback. A finite scroll sequence leads into a sample shopping list and Ramadan recipes. Tabs, horizontal swipes and arrow keys also select dishes. Phones and tablets show still photos until playback is requested. Visitors can pause, resume and replay clips. Reduced motion replaces playback with finished photos and disables pinning and entrance animations. The dashboard retains its light and dark themes.
 
 ## 7. Depth & Surface
 
