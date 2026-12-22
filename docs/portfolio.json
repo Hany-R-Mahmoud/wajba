@@ -57,6 +57,10 @@
     {
       "en": "Responsive dashboard navigation, bilingual RTL/LTR layout, dark mode, and installable PWA support.",
       "ar": "تنقل متجاوب في لوحة التحكم، ودعم العربية والإنجليزية مع RTL/LTR، ووضع داكن، وإمكانية تثبيت التطبيق كتطبيق PWA."
+    },
+    {
+      "en": "Bilingual notice for recipes with missing quantities.",
+      "ar": "تنبيه ثنائي اللغة للوصفات اللي فيها مقادير غير محددة."
     }
   ],
   "progress": {

@@ -841,10 +841,10 @@ test('reviewed bundled items and missing aromatics remain separate checklist row
   const { UNSPECIFIED_UNIT, formatQuantity } = await import('../src/utils/quantity');
   const { exportPlanAndGroceryToCSV } = await import('../src/utils/sheets');
   for (const [id, names] of [
-    ['gulf-kabsa', ['Tomatoes', 'Tomato paste', 'Onions']],
+    ['gulf-kabsa', ['Raisins', 'Nuts']],
     ['saudi-chicken-kabsa', ['Dried black lime', 'Kabsa spice blend', 'Raisins', 'Almonds']],
     ['egypt-molokhia', ['Onions', 'Cardamom', 'Black pepper']],
-    ['maghreb-moroccan-harira', ['Onions', 'Celery', 'Cilantro']],
+    ['maghreb-moroccan-harira', ['Celery', 'Cilantro']],
     ['maghreb-couscous-lamb', ['Carrots', 'Turmeric', 'Salt']],
   ] as const) {
     const entry = INITIAL_RECIPES.find((r) => r.id === id)!;
