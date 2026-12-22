@@ -845,7 +845,7 @@ test('reviewed bundled items and missing aromatics remain separate checklist row
     ['saudi-chicken-kabsa', ['Dried black lime', 'Kabsa spice blend', 'Raisins', 'Almonds']],
     ['egypt-molokhia', ['Onions', 'Cardamom', 'Black pepper']],
     ['maghreb-moroccan-harira', ['Celery', 'Cilantro']],
-    ['maghreb-couscous-lamb', ['Carrots', 'Turmeric', 'Salt']],
+    ['maghreb-couscous-lamb', ['Carrots', 'Chickpeas', 'Turmeric', 'Salt']],
   ] as const) {
     const entry = INITIAL_RECIPES.find((r) => r.id === id)!;
     const week = {...plan, days: [{...plan.days[0], slots: { dinner: { recipeId: id, servings: entry.servings } }}]};

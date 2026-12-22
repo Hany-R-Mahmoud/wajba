@@ -15,7 +15,7 @@ const recipe = (id: string) => {
 test('reviewed recipe quantities retain source-serving units and unsupported values stay unspecified', () => {
   const expected = {
     'gulf-kabsa': [['kb3-tom', 3, 'pcs'], ['kb3-paste', 2, 'tbsp'], ['kb3-onion', 2, 'pcs'], ['kb4-cardamom', 5, 'pods'], ['kb4-clove', 4, 'pcs']],
-    'maghreb-couscous-lamb': [['cs3-squash', 300, 'g'], ['cs3-turnips', 2, 'pcs'], ['cs3-chickpeas', 200, 'g'], ['cs5-oil', 3, 'tbsp'], ['cs6', 2, 'pcs']],
+    'maghreb-couscous-lamb': [['cs3-squash', 300, 'g'], ['cs3-turnips', 2, 'pcs'], ['cs5-oil', 3, 'tbsp'], ['cs6', 2, 'pcs']],
     'maghreb-moroccan-harira': [['mmh7', 1, 'pcs']],
   } as const;
   for (const [recipeId, rows] of Object.entries(expected)) {
@@ -27,13 +27,12 @@ test('reviewed recipe quantities retain source-serving units and unsupported val
       assert.deepEqual([row.amount, row.unitEn], [amount, unit], ingredientId);
     }
   }
-  const dryChickpeas = recipe('maghreb-couscous-lamb').ingredients.find((i) => i.id === 'cs3-chickpeas');
-  assert.match(dryChickpeas?.nameEn ?? '', /before soaking/);
   const veggieCouscous = recipe('maghreb-couscous-seven-vegetables');
   const turnips = veggieCouscous.ingredients.find((i) => i.id === 'mcsv4-turnips');
   assert.equal(veggieCouscous.servings, 8);
   assert.deepEqual([turnips?.amount, turnips?.unitEn], [3, 'pcs']);
   for (const [recipeId, ids] of [
+    ['maghreb-couscous-lamb', ['cs3-chickpeas']],
     ['maghreb-couscous-seven-vegetables', ['mcsv6-onion', 'mcsv7-oil']],
   ] as const) {
     for (const id of ids) {

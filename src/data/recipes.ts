@@ -2414,11 +2414,11 @@ export const INITIAL_RECIPES: Recipe[] = [
       },
       {
         "id": "cs3-chickpeas",
-        "nameAr": "حمص جاف (قبل النقع)",
-        "nameEn": "Dried chickpeas (before soaking)",
-        "amount": 200,
-        "unitAr": "جرام",
-        "unitEn": "g",
+        "nameAr": "حمص",
+        "nameEn": "Chickpeas",
+        "amount": 0,
+        "unitAr": "الكمية غير محددة",
+        "unitEn": "quantity not specified",
         "aisle": "pantry"
       },
       {
