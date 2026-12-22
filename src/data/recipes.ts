@@ -1513,27 +1513,27 @@ export const INITIAL_RECIPES: Recipe[] = [
         "id": "kb3-tom",
         "nameAr": "طماطم",
         "nameEn": "Tomatoes",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 3,
+        "unitAr": "حبات",
+        "unitEn": "pcs",
         "aisle": "produce"
       },
       {
         "id": "kb3-paste",
         "nameAr": "معجون طماطم",
         "nameEn": "Tomato paste",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 2,
+        "unitAr": "ملعقة كبيرة",
+        "unitEn": "tbsp",
         "aisle": "pantry"
       },
       {
         "id": "kb3-onion",
         "nameAr": "بصل",
         "nameEn": "Onions",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 2,
+        "unitAr": "حبات",
+        "unitEn": "pcs",
         "aisle": "produce"
       },
       {
@@ -1558,18 +1558,18 @@ export const INITIAL_RECIPES: Recipe[] = [
         "id": "kb4-cardamom",
         "nameAr": "هيل",
         "nameEn": "Cardamom",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 5,
+        "unitAr": "قرون",
+        "unitEn": "pods",
         "aisle": "pantry"
       },
       {
         "id": "kb4-clove",
         "nameAr": "قرنفل",
         "nameEn": "Cloves",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 4,
+        "unitAr": "حبات",
+        "unitEn": "pcs",
         "aisle": "pantry"
       },
       {
@@ -2371,9 +2371,9 @@ export const INITIAL_RECIPES: Recipe[] = [
         "id": "cs3-squash",
         "nameAr": "قرع",
         "nameEn": "Squash",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 300,
+        "unitAr": "جرام",
+        "unitEn": "g",
         "aisle": "produce"
       },
       {
@@ -2389,9 +2389,9 @@ export const INITIAL_RECIPES: Recipe[] = [
         "id": "cs3-turnips",
         "nameAr": "لفت",
         "nameEn": "Turnips",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 2,
+        "unitAr": "حبات",
+        "unitEn": "pcs",
         "aisle": "produce"
       },
       {
@@ -2470,18 +2470,18 @@ export const INITIAL_RECIPES: Recipe[] = [
         "id": "cs5-oil",
         "nameAr": "زيت زيتون",
         "nameEn": "Olive oil",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 3,
+        "unitAr": "ملعقة كبيرة",
+        "unitEn": "tbsp",
         "aisle": "pantry"
       },
       {
         "id": "cs6",
         "nameAr": "بصل",
         "nameEn": "Onions",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 2,
+        "unitAr": "حبات",
+        "unitEn": "pcs",
         "aisle": "produce"
       },
       {
@@ -6028,9 +6028,9 @@ export const INITIAL_RECIPES: Recipe[] = [
         "id": "mmh7",
         "nameAr": "بصل",
         "nameEn": "Onions",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 1,
+        "unitAr": "حبة",
+        "unitEn": "pcs",
         "aisle": "produce"
       },
       {
@@ -6271,9 +6271,9 @@ export const INITIAL_RECIPES: Recipe[] = [
         "id": "mcsv4-turnips",
         "nameAr": "لفت",
         "nameEn": "Turnips",
-        "amount": 0,
-        "unitAr": "الكمية غير محددة",
-        "unitEn": "quantity not specified",
+        "amount": 3,
+        "unitAr": "حبات",
+        "unitEn": "pcs",
         "aisle": "produce"
       },
       {

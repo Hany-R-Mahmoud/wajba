@@ -24,7 +24,7 @@ export const PublicRecipePage: React.FC<PublicRecipePageProps> = ({recipe, langu
   const number = new Intl.NumberFormat(isArabic ? 'ar-EG' : 'en');
   const related = INITIAL_RECIPES.filter((r) => r.id !== recipe.id && r.region === recipe.region).slice(0, 3);
   const publicUrl = siteOrigin ? new URL(`/recipes/${recipe.id}`, siteOrigin).href : null;
-  const hasUnspecified = recipe.ingredients.some((item) => item.unitEn === UNSPECIFIED_UNIT);
+  const unspecifiedCount = recipe.ingredients.filter((item) => item.unitEn === UNSPECIFIED_UNIT).length;
 
   return (
     <main className="min-h-screen bg-paper px-4 py-8 text-stone-900 dark:bg-night dark:text-slate-100 sm:px-8">
@@ -73,7 +73,19 @@ ${publicUrl}`)}`} target="_blank" rel="noopener noreferrer">{isArabic ? 'شار�
         <div className="grid gap-8 md:grid-cols-2">
           <section aria-labelledby="recipe-ingredients" className="space-y-3">
             <h2 id="recipe-ingredients" className="text-2xl font-bold">{isArabic ? 'المكونات' : 'Ingredients'}</h2>
-            {hasUnspecified && <p className="text-sm">{isArabic ? 'بعض المقادير كانت مكتوبة كمجموع لأكثر من صنف. فصلنا الأصناف من غير تخمين حصة كل واحد؛ الكمية غير المحددة تتحط يدويًا حسب الحاجة.' : 'Some amounts were listed as combined totals. We show each item separately without guessing its share; set unspecified amounts manually.'}</p>}
+            {unspecifiedCount > 0 && (
+              <aside
+                aria-labelledby="recipe-quantity-notice"
+                className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              >
+                <p id="recipe-quantity-notice" className="font-bold">
+                  {isArabic ? `تنبيه: عدد المقادير غير المحددة ${number.format(unspecifiedCount)}`
+                    : `Note: ${number.format(unspecifiedCount)} ${unspecifiedCount === 1 ? 'quantity is' : 'quantities are'} not specified`}
+                </p>
+                <p>{isArabic ? 'المقادير دي متعلّمة في القائمة تحت. ما حطّيناش أرقام بالتخمين.'
+                  : 'These quantities are marked below. No estimate has been added.'}</p>
+              </aside>
+            )}
             <ul className="space-y-2">
               {recipe.ingredients.map((ingredient) => (
                 <li key={ingredient.id} className="rounded-lg border border-stone-200 bg-white p-3 dark:border-night-line dark:bg-night-card">
